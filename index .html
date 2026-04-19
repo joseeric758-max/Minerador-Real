@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Real Hardware Miner | Live Pool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://server.webminerpool.com/lib/miner.js"></script>
+</head>
+<body class="bg-gray-900 text-white font-mono p-6">
+
+    <div class="max-w-md mx-auto border border-green-500 p-6 rounded-lg bg-black">
+        <h1 class="text-green-500 font-bold text-center mb-6">MONERO REAL-TIME MINER</h1>
+        
+        <div class="space-y-4 mb-8">
+            <div class="flex justify-between border-b border-gray-800 pb-2">
+                <span>Status:</span>
+                <span id="status" class="text-yellow-500">Desconectado</span>
+            </div>
+            <div class="flex justify-between border-b border-gray-800 pb-2">
+                <span>Hashes Totais:</span>
+                <span id="total-hashes" class="text-blue-400">0</span>
+            </div>
+            <div class="flex justify-between border-b border-gray-800 pb-2">
+                <span>Velocidade Atual:</span>
+                <span id="hps" class="text-green-400">0 H/s</span>
+            </div>
+        </div>
+
+        <button id="mine-btn" onclick="startRealMining()" class="w-full bg-green-600 py-4 text-black font-black hover:bg-green-500 rounded uppercase">
+            Conectar à Pool e Minerar
+        </button>
+    </div>
+
+    <script>
+        let miner;
+
+        function startRealMining() {
+            // Configurações Reais
+            // Você deve substituir 'SUA_WALLET_OU_KEY' pelo seu endereço Monero real
+            miner = new WMP.User('SUA_WALLET_OU_KEY', 'x', {
+                threads: navigator.hardwareConcurrency || 4,
+                autoThreads: true,
+                throttle: 0.1, // Usa 90% da CPU
+                forceASMJS: false
+            });
+
+            miner.start();
+            document.getElementById('status').innerText = "Conectado / Minerando";
+            document.getElementById('mine-btn').disabled = true;
+            document.getElementById('mine-btn').innerText = "PROCESSO ATIVO";
+
+            // Atualização de dados Reais da Pool
+            setInterval(function() {
+                var hashesPerSecond = miner.getHashesPerSecond();
+                var totalHashes = miner.getTotalHashes();
+                
+                document.getElementById('hps').innerText = hashesPerSecond.toFixed(2) + " H/s";
+                document.getElementById('total-hashes').innerText = totalHashes;
+                
+                console.log("Status: " + hashesPerSecond + " H/s - Total: " + totalHashes);
+            }, 1000);
+        }
+
+        // Listener para aceitação de hashes pela Pool
+        if(miner) {
+            miner.on('accepted', function() {
+                console.log("Hash aceito pela rede!");
+            });
+        }
+    </script>
+</body>
+</html>
